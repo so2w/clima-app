@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ClimaApp - Dashboard Meteorológico</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "primary": "#135bec",
+                "background-light": "#f6f6f8",
+                "background-dark": "#101622",
+              },
+              fontFamily: {
+                "display": ["Inter", "sans-serif"]
+              },
+              borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+            },
+          },
+        }
+    </script>
+<style>
+        html { font-size: 10px; }
+        body { font-size: 1.6rem; }
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen">
+<div class="layout-container flex flex-col min-h-screen">
+<!-- Header / TopNavBar -->
+<header class="sticky top-0 z-40 w-full bg-white/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+<div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-8">
+<div class="flex items-center gap-3 shrink-0">
+<div class="bg-primary p-2 rounded-lg text-white">
+<span class="material-symbols-outlined text-3xl block">filter_drama</span>
+</div>
+<h1 class="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">ClimaApp</h1>
+</div>
+<div class="flex-1 max-w-2xl relative">
+<div class="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl overflow-hidden focus-within:ring-2 ring-primary transition-all">
+<span class="material-symbols-outlined ml-4 text-slate-400">search</span>
+<input class="w-full bg-transparent border-none focus:ring-0 py-4 px-3 text-lg placeholder:text-slate-400" id="city-search" placeholder="Buscar ciudad (ej. Madrid, CDMX...)" type="text"/>
+<button class="bg-primary text-white px-8 py-4 font-bold hover:bg-primary/90 transition-colors">
+                            Buscar
+                        </button>
+</div>
+<!-- Suggestions Placeholder (Hidden) -->
+<div class="absolute top-full left-0 w-full mt-2 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 hidden" id="suggestions">
+<ul class="py-2">
+<li class="px-6 py-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer">Madrid, España</li>
+<li class="px-6 py-3 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer">Barcelona, España</li>
+</ul>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-5 py-3 rounded-xl font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-all" onclick="document.getElementById('saved-modal').classList.remove('hidden')">
+<span class="material-symbols-outlined text-primary">bookmark</span>
+<span>Guardados</span>
+</button>
+<div class="w-12 h-12 rounded-full overflow-hidden border-2 border-slate-200">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="Profile picture of a professional user" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNCOcsxhK1f3JXKHbz67H8TY0BLLgMxvFzJBJA5DreSQ2VaEdtAJICBD50RClMulo4EIBQdQ0hdFy0_cXPvJCt04m1fNZSqzo_M5CcYb9_r9Gtv_G2apZ8w7LvFtmhfZaP2xZwrOqC9xfmIAtmJj2iilMqAnksVKLFRaQHY_atjFOfFCk4lwGFtwf6TE7d37nzRqs1rV5cAiBUG2ypZj6vaTJRFpzRICrMI1Lwhz8TLaIym4LBjlvQZKoq46aOMzR9AlJlOkFpOH8"/>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-6 py-10 w-full flex flex-col gap-10">
+<!-- Current Weather Section -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- Main Card -->
+<div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-10 shadow-sm border border-slate-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center relative overflow-hidden">
+<div class="absolute top-0 right-0 p-8 opacity-10">
+<span class="material-symbols-outlined text-[15rem]">wb_sunny</span>
+</div>
+<div class="relative z-10 space-y-4 text-center md:text-left">
+<div>
+<h2 class="text-5xl font-black text-slate-900 dark:text-white" id="display-city">Madrid, ES</h2>
+<p class="text-slate-500 dark:text-slate-400 text-xl mt-2">Lunes, 24 de Julio • 14:30</p>
+</div>
+<div class="flex items-center justify-center md:justify-start gap-4">
+<span class="material-symbols-outlined text-7xl text-yellow-500">wb_sunny</span>
+<span class="text-8xl font-black tracking-tighter" id="display-temp">28°</span>
+</div>
+<p class="text-2xl font-medium text-slate-700 dark:text-slate-300 capitalize" id="display-desc">Cielo despejado</p>
+</div>
+<div class="grid grid-cols-2 gap-6 w-full md:w-auto mt-10 md:mt-0 relative z-10">
+<div class="bg-slate-50 dark:bg-slate-800 p-6 rounded-2xl flex flex-col items-center justify-center min-w-[14rem]">
+<span class="material-symbols-outlined text-primary mb-2">device_thermostat</span>
+<span class="text-slate-500 text-sm">Sensación</span>
+<span class="text-xl font-bold">30°C</span>
+</div>
+<div class="bg-slate-50 dark:bg-slate-800 p-6 rounded-2xl flex flex-col items-center justify-center min-w-[14rem]">
+<span class="material-symbols-outlined text-blue-400 mb-2">humidity_percentage</span>
+<span class="text-slate-500 text-sm">Humedad</span>
+<span class="text-xl font-bold">42%</span>
+</div>
+<div class="bg-slate-50 dark:bg-slate-800 p-6 rounded-2xl flex flex-col items-center justify-center min-w-[14rem]">
+<span class="material-symbols-outlined text-slate-400 mb-2">air</span>
+<span class="text-slate-500 text-sm">Viento</span>
+<span class="text-xl font-bold">12 km/h</span>
+</div>
+<div class="bg-slate-50 dark:bg-slate-800 p-6 rounded-2xl flex flex-col items-center justify-center min-w-[14rem]">
+<span class="material-symbols-outlined text-orange-400 mb-2">wb_twilight</span>
+<span class="text-slate-500 text-sm">Índice UV</span>
+<span class="text-xl font-bold">6 Alto</span>
+</div>
+</div>
+</div>
+<!-- Map / Quick View -->
+<div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 h-full min-h-[30rem] overflow-hidden">
+<div class="w-full h-full rounded-2xl overflow-hidden relative">
+<div class="absolute top-4 left-4 z-10 bg-white/90 dark:bg-slate-900/90 px-4 py-2 rounded-lg text-sm font-bold shadow-md">
+                            Vista satelital
+                        </div>
+<img class="w-full h-full object-cover" data-alt="Map satellite view of the city location" data-location="Madrid" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHyczT2ljY9Bik-3LPZIBRnqS5JYtQ3YK4K3H_jn1syPC9J-wpvRsxl0w5jcsNNAdfufBlnlm2dV4EOKF6pvWCI41q6vbftsHyn3YWbdswLPU94YE4kjaLYlRivMtJhHmgK7lKV_w2t_qk93kDZYxQKyAxSKiYhsaJ2nG52YBRZnsB1FIz8ukzWLUQUx-O98sdU_PEYvj-Lsfj7DrO1ZDfSKpnM0vzzhUyX6mas1ObNh3V-32tufgYuTp1tLA4NXoByzoq2pRtyW8"/>
+</div>
+</div>
+</section>
+<!-- Hourly Forecast Section -->
+<section class="space-y-6">
+<div class="flex items-center justify-between px-2">
+<h3 class="text-2xl font-bold">Pronóstico Próximas 24 Horas</h3>
+<div class="flex gap-2">
+<button class="p-2 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800"><span class="material-symbols-outlined">chevron_left</span></button>
+<button class="p-2 rounded-full border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800"><span class="material-symbols-outlined">chevron_right</span></button>
+</div>
+</div>
+<div class="flex gap-6 overflow-x-auto pb-6 custom-scrollbar px-2" id="hourly-grid">
+<!-- Forecast Cards -->
+<div class="min-w-[12rem] bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm border border-slate-100 dark:border-slate-800 transition-transform hover:-translate-y-1">
+<span class="text-slate-500 font-bold">15:00</span>
+<span class="material-symbols-outlined text-4xl text-yellow-500">wb_sunny</span>
+<span class="text-2xl font-black">28°</span>
+</div>
+<div class="min-w-[12rem] bg-primary rounded-2xl p-6 flex flex-col items-center gap-4 shadow-lg text-white transition-transform hover:-translate-y-1">
+<span class="font-bold opacity-80">16:00</span>
+<span class="material-symbols-outlined text-4xl">wb_sunny</span>
+<span class="text-2xl font-black">29°</span>
+</div>
+<div class="min-w-[12rem] bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm border border-slate-100 dark:border-slate-800 transition-transform hover:-translate-y-1">
+<span class="text-slate-500 font-bold">17:00</span>
+<span class="material-symbols-outlined text-4xl text-yellow-500">wb_sunny</span>
+<span class="text-2xl font-black">29°</span>
+</div>
+<div class="min-w-[12rem] bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm border border-slate-100 dark:border-slate-800 transition-transform hover:-translate-y-1">
+<span class="text-slate-500 font-bold">18:00</span>
+<span class="material-symbols-outlined text-4xl text-slate-400">partly_cloudy_day</span>
+<span class="text-2xl font-black">27°</span>
+</div>
+<div class="min-w-[12rem] bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm border border-slate-100 dark:border-slate-800 transition-transform hover:-translate-y-1">
+<span class="text-slate-500 font-bold">19:00</span>
+<span class="material-symbols-outlined text-4xl text-slate-400">partly_cloudy_day</span>
+<span class="text-2xl font-black">26°</span>
+</div>
+<div class="min-w-[12rem] bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm border border-slate-100 dark:border-slate-800 transition-transform hover:-translate-y-1">
+<span class="text-slate-500 font-bold">20:00</span>
+<span class="material-symbols-outlined text-4xl text-blue-400">partly_cloudy_night</span>
+<span class="text-2xl font-black">24°</span>
+</div>
+<div class="min-w-[12rem] bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm border border-slate-100 dark:border-slate-800 transition-transform hover:-translate-y-1">
+<span class="text-slate-500 font-bold">21:00</span>
+<span class="material-symbols-outlined text-4xl text-blue-400">nights_stay</span>
+<span class="text-2xl font-black">22°</span>
+</div>
+<div class="min-w-[12rem] bg-white dark:bg-slate-900 rounded-2xl p-6 flex flex-col items-center gap-4 shadow-sm border border-slate-100 dark:border-slate-800 transition-transform hover:-translate-y-1">
+<span class="text-slate-500 font-bold">22:00</span>
+<span class="material-symbols-outlined text-4xl text-blue-400">nights_stay</span>
+<span class="text-2xl font-black">21°</span>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Actions -->
+<footer class="mt-auto py-10 border-t border-slate-200 dark:border-slate-800">
+<div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+<p class="text-slate-500">Datos proporcionados por Open-Meteo API</p>
+<div class="flex gap-4">
+<button class="bg-primary/10 text-primary px-6 py-3 rounded-xl font-bold hover:bg-primary/20 transition-all flex items-center gap-2">
+<span class="material-symbols-outlined">share</span>
+                        Compartir
+                    </button>
+<button class="bg-primary text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all flex items-center gap-2">
+<span class="material-symbols-outlined">add_location_alt</span>
+                        Guardar Ubicación Actual
+                    </button>
+</div>
+</div>
+</footer>
+</div>
+<!-- Modal: Saved Locations -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm px-6 hidden" id="saved-modal">
+<div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+<div class="px-8 py-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+<h3 class="text-2xl font-bold">Ubicaciones Guardadas</h3>
+<button class="p-2 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-full transition-colors" onclick="document.getElementById('saved-modal').classList.add('hidden')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-8 max-h-[614px] overflow-y-auto space-y-4" id="saved-list">
+<!-- Example Items -->
+<div class="flex items-center justify-between p-5 rounded-2xl border border-slate-100 dark:border-slate-800 hover:border-primary/50 transition-all group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-3xl">location_on</span>
+<div>
+<p class="font-bold text-lg">Madrid, España</p>
+<p class="text-slate-500 text-sm">28°C • Despejado</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="p-3 text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+<button class="p-3 text-slate-400 hover:text-red-500 transition-colors">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between p-5 rounded-2xl border border-slate-100 dark:border-slate-800 hover:border-primary/50 transition-all group">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-3xl">location_on</span>
+<div>
+<p class="font-bold text-lg">Londres, UK</p>
+<p class="text-slate-500 text-sm">19°C • Lluvia ligera</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="p-3 text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">visibility</span>
+</button>
+<button class="p-3 text-slate-400 hover:text-red-500 transition-colors">
+<span class="material-symbols-outlined">delete</span>
+</button>
+</div>
+</div>
+<!-- Empty state placeholder -->
+<div class="hidden flex flex-col items-center justify-center py-10 text-slate-400">
+<span class="material-symbols-outlined text-6xl mb-4">folder_open</span>
+<p>No tienes ciudades guardadas</p>
+</div>
+</div>
+<div class="p-8 bg-slate-50 dark:bg-slate-800/50">
+<button class="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 py-4 rounded-xl font-bold" onclick="document.getElementById('saved-modal').classList.add('hidden')">
+                    Cerrar
+                </button>
+</div>
+</div>
+</div>
+</body></html>

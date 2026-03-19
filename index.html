@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClimaApp - Dashboard Meteorológico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="layout-container">
+        <!-- Header / Búsqueda -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <span class="material-symbols-outlined">filter_drama</span>
+                    </div>
+                    <h1>ClimaApp</h1>
+                </div>
+
+                <div class="header-actions">
+                    <button id="btn-open-saved" class="btn-secondary">
+                        <span class="material-symbols-outlined text-primary">bookmark</span>
+                        <span>Guardados</span>
+                    </button>
+                </div>
+
+                <div class="search-container" style="flex: 0 1 50rem; margin-left: auto;">
+                    <div class="search-box">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" id="city-search" placeholder="Buscar ciudad (ej. Madrid, CDMX...)"
+                            autocomplete="off">
+                        <button id="search-btn" class="btn-primary">Buscar</button>
+                    </div>
+                    <!-- Sugerencias -->
+                    <div id="suggestions" class="suggestions-dropdown hidden">
+                        <ul id="suggestions-list">
+                            <!-- JS insertará las sugerencias aquí -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+
+            <!-- Vista inicial vacía -->
+            <section id="empty-state" class="empty-state">
+                <span class="material-symbols-outlined">explore</span>
+                <h2>Busca una ciudad para ver el clima</h2>
+                <p>Ingresa el nombre de una ciudad en la barra de búsqueda de arriba.</p>
+            </section>
+
+            <div id="weather-dashboard" class="hidden">
+                <!-- Sección Clima Actual -->
+                <section class="current-weather">
+                    <!-- Tarjeta Principal -->
+                    <div class="weather-card">
+                        <div class="weather-card-bg-icon">
+                            <span id="bg-weather-icon" class="material-symbols-outlined">wb_sunny</span>
+                        </div>
+
+                        <div class="weather-info-main">
+                            <div class="weather-city-date">
+                                <h2 id="display-city">Madrid, ES</h2>
+                                <p id="display-date">Lunes, 24 de Julio • 14:30</p>
+                            </div>
+                            <div class="weather-temp-container">
+                                <span id="display-icon"
+                                    class="material-symbols-outlined weather-icon-large">wb_sunny</span>
+                                <span id="display-temp" class="weather-temp">28°</span>
+                            </div>
+                            <p id="display-desc" class="weather-desc">Cielo despejado</p>
+                            
+                            <div class="weather-details-grid" style="margin-top: 2.4rem;">
+                                <div class="detail-item">
+                                    <span class="material-symbols-outlined icon-primary">device_thermostat</span>
+                                    <span class="detail-label">Sensación</span>
+                                    <span id="display-feels-like" class="detail-value">30°C</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="material-symbols-outlined icon-slate">air</span>
+                                    <span class="detail-label">Viento</span>
+                                    <span id="display-wind" class="detail-value">12 km/h</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="material-symbols-outlined icon-blue">humidity_percentage</span>
+                                    <span class="detail-label">Humedad</span>
+                                    <span id="display-humidity" class="detail-value">42%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="weather-side-content" style="justify-content: flex-end;">
+                            <button id="btn-save-location" class="btn-outline-primary hidden">
+                                <span class="material-symbols-outlined">bookmark_add</span>
+                                Guardar Ubicación
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Columna Lateral Derecha -->
+                    <div class="side-panel">
+                        <!-- Imagen / Mapa visual -->
+                        <div class="map-card">
+                            <div class="map-container">
+                                <iframe id="city-map" width="100%" height="100%" style="border:0;" allowfullscreen=""
+                                    loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            </div>
+                        </div>
+
+                        <!-- Búsquedas Recientes -->
+                        <div id="recent-searches-container" class="recent-card hidden">
+                            <h3>Visto Recientemente</h3>
+                            <div id="recent-chips" class="recent-list-vertical">
+                                <!-- JS insertará los botones aquí -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pronóstico por horas -->
+                <section class="hourly-forecast-section">
+                    <div class="hourly-header">
+                        <h3>Pronóstico Próximas 24 Horas</h3>
+                    </div>
+                    <div class="hourly-grid-wrapper">
+                        <button id="btn-scroll-left" class="scroll-arrow scroll-arrow-left"><span
+                                class="material-symbols-outlined">chevron_left</span></button>
+                        <div id="hourly-grid" class="hourly-grid custom-scrollbar">
+                            <!-- JS insertará el clima por horas aquí -->
+                        </div>
+                        <button id="btn-scroll-right" class="scroll-arrow scroll-arrow-right"><span
+                                class="material-symbols-outlined">chevron_right</span></button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Pie de página -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p class="footer-text">Datos proporcionados por Open-Meteo API</p>
+                <div class="footer-actions">
+                    <!-- Botón anterior removido -->
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Lugares Guardados -->
+    <div id="saved-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Ubicaciones Guardadas</h3>
+                <button id="btn-close-modal" class="btn-icon">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div id="saved-list" class="modal-body custom-scrollbar">
+                <!-- JS insertará las ubicaciones guardadas aquí -->
+
+                <!-- Estado vacío -->
+                <div id="saved-empty-state" class="empty-state-modal hidden">
+                    <span class="material-symbols-outlined icon-large">folder_open</span>
+                    <p>No tienes ciudades guardadas</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-close-modal-footer" class="btn-dark">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/weatherUtils.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
